@@ -1,0 +1,7 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import {api,sections,type Entry} from '../../lib/api';
+const section=Astro.params.section!,info=sections[section];if(!info)return Astro.redirect('/404');const entries=await api<Entry[]>('/entries/'+section);
+---
+<Base title={info.title} description={info.desc}><PageTitle {...info}/><div class="page-content grid">{entries.map(e=><div class="card"><span class="topic-icon">{e.icon||'◇'}</span>{e.label&&<span class="tag">{e.label}</span>}<h3>{e.name}</h3><p>{e.description}</p><div class="tags">{e.tags.split(',').filter(Boolean).map(t=><span class="tag">{t.trim()}</span>)}</div><a class="btn" href={'/'+section+'/'+e.id}>查看详情</a>{e.link&&<a class="textlink" href={e.link} rel="noopener noreferrer">{section==='resources'?'访问资源':'相关链接'}</a>}</div>)}{!entries.length&&<div class="empty-state"><h3>内容正在整理中</h3><p>发布后将在这里展示。</p></div>}</div></Base>

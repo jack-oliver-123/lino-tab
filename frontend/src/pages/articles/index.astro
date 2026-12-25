@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import ArticleRow from '../../components/ArticleRow.astro';
+import {api,type Article,type Category} from '../../lib/api';
+const category=Astro.url.searchParams.get('category')||'',q=Astro.url.searchParams.get('q')||'',tag=Astro.url.searchParams.get('tag')||'';
+const page=Math.max(1,Math.min(5000,parseInt(Astro.url.searchParams.get('page')||'1')||1));
+const params=new URLSearchParams({category,q,tag,limit:'13',offset:String((page-1)*12)});
+const [articles,categories]=await Promise.all([api<Article[]>('/articles?'+params),api<Category[]>('/categories')]);
+const href=(p:number)=>'/articles?'+new URLSearchParams({category,q,tag,page:String(p)});
+---
+<Base title="文章手记"><PageTitle label="Journal" title="文章手记" desc="记录学习过程、工程实践与每一次新的尝试。"/><div class="page-content list-view"><form class="search-form" action="/articles"><input name="q" value={q} placeholder="搜索标题、摘要和标签" aria-label="搜索文章"/><input type="hidden" name="category" value={category}/><button class="btn primary">搜索</button></form><div class="filters"><a class:list={['chip',!category&&'active']} href="/articles">全部</a>{categories.map(c=><a class:list={['chip',category===c.id&&'active']} href={'/articles?category='+c.id}>{c.name}</a>)}</div>{tag&&<p class="meta">标签：{tag}</p>}{articles.length?articles.slice(0,12).map(a=><ArticleRow article={a} category={categories.find(c=>c.id===a.category_id)}/>):<div class="empty-state">没有匹配的文章。</div>}<div class="pagination">{page>1&&<a class="btn" href={href(page-1)}>上一页</a>}<span>第 {page} 页</span>{articles.length>12&&<a class="btn" href={href(page+1)}>下一页</a>}</div></div></Base>

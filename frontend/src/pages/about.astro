@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+import {api,renderMarkdown} from '../lib/api';
+const {about}=await api<{about:string}>('/settings');
+---
+<Base title="关于林屿"><PageTitle label="About" title="关于林屿" desc="一个持续学习、实践与创造的开发者。"/><div class="page-content"><div class="about"><div class="mini-brand"><div class="avatar">L</div><div><h2 style="margin:0">林屿 · Lino</h2><div class="meta">全栈开发 · 独立创造</div></div></div><div class="prose" set:html={renderMarkdown(about)}/><a href="/articles" class="btn primary">浏览学习记录</a></div></div></Base>

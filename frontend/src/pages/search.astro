@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+import ArticleRow from '../components/ArticleRow.astro';
+import {api,type Article,type Category} from '../lib/api';
+const q=Astro.url.searchParams.get('q')||'';const [articles,categories]=await Promise.all([q?api<Article[]>('/articles?'+new URLSearchParams({q,limit:'100'})):Promise.resolve([]),api<Category[]>('/categories')]);
+---
+<Base title="站内搜索" noindex><PageTitle label="Search" title="站内搜索" desc="按标题、摘要或标签查找学习记录。"/><div class="page-content list-view"><form action="/search" class="search-form"><input name="q" value={q} placeholder="搜索文章" aria-label="关键词" required/><button class="btn primary">搜索</button></form>{q&&<p class="meta">{articles.length} 条匹配结果</p>}{articles.map(a=><ArticleRow article={a} category={categories.find(c=>c.id===a.category_id)}/>)}{q&&!articles.length&&<div class="empty-state">没有找到匹配的文章。</div>}</div></Base>

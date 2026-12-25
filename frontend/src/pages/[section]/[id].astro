@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+import {api,sections,renderMarkdown,type Entry} from '../../lib/api';
+const section=Astro.params.section!,id=Astro.params.id!;if(!sections[section])return Astro.redirect('/404');let item:Entry;try{item=await api<Entry>('/entries/'+section+'/'+encodeURIComponent(id))}catch(e:any){if(e.status===404)return Astro.redirect('/404');throw e}
+---
+<Base title={item.name} description={item.description}><div class="page-title"><a class="back" href={'/'+section}>返回{sections[section].title}</a><h1>{item.name}</h1><p>{item.description}</p></div><div class="page-content"><article class="about"><div class="prose" set:html={renderMarkdown(item.body)}/>{item.link&&<a class="btn" href={item.link} rel="noopener noreferrer">查看相关链接</a>}</article></div></Base>

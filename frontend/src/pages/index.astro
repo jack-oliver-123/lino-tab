@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleRow from '../components/ArticleRow.astro';
+import {api,type Article,type Category} from '../lib/api';
+const [articles,categories]=await Promise.all([api<Article[]>('/articles?limit=4'),api<Category[]>('/categories')]);
+---
+<Base title="保持好奇，持续创造。">
+<section class="hero"><div class="hero-copy"><div class="eyebrow">LEARN · BUILD · SHARE</div><h1>保持好奇，<br/><em>持续创造。</em></h1><p>你好，我是林屿。这里是我的个人知识空间，记录技术成长、AI 实践与独立开发的每一步。</p><div class="hero-actions"><a class="btn primary" href="/articles">探索文章</a><a class="btn" href="/projects">我的项目</a></div><div class="intro-note">学习、实践、分享，让知识不断生长。</div></div><div class="hero-image"><img src="/hero.webp" alt="午后阳光照进原木书桌，绿植与鼠尾草绿陶瓷杯"/><span class="photo-caption">Make room for curiosity.</span></div></section>
+<section class="topics" aria-label="文章分类">{categories.map(c=><a class="topic" href={'/articles?category='+encodeURIComponent(c.id)}><span class="topic-icon">{c.icon}</span><span><strong>{c.name}</strong><small>{c.description}</small></span></a>)}</section>
+<section class="home-lower"><div><div class="sectionhead"><div><h2>最近更新</h2><p class="subhead">Latest notes &amp; reflections</p></div><a class="textlink" href="/articles">全部文章</a></div>{articles.length?articles.map(a=><ArticleRow article={a} category={categories.find(c=>c.id===a.category_id)}/>):<div class="empty-state"><h3>第一篇文章，等待启程。</h3><p>新的学习记录将在这里持续更新。</p><a class="btn" href="/admin">管理文章</a></div>}</div><aside><div class="sidecard"><div class="mini-brand"><div class="avatar">L</div><div><strong>林屿 / Lino</strong><p>全栈开发 · 独立创造</p></div></div><p>把复杂的知识讲清楚，把零散的想法变成真正的作品。</p><a class="textlink" href="/about">认识我</a></div><div class="sidecard"><h3>学习中的方向</h3><ul>{categories.map(c=><li>{c.name}</li>)}</ul><a class="textlink" href="/knowledge">查看知识地图</a></div><div class="sidecard subscribe"><h3>订阅更新</h3><p>通过 RSS 阅读器关注新的文章。</p><a class="btn" href="/rss.xml">RSS 订阅</a><a class="btn" href="/saved">我的收藏</a></div></aside></section>
+</Base>

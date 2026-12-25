@@ -1,0 +1,5 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTitle from '../components/PageTitle.astro';
+---
+<Base title="我的收藏" noindex><PageTitle label="Reading list" title="我的收藏" desc="收藏保存在当前浏览器。"/><div class="page-content list-view" id="saved"></div><script is:inline>let items=[];try{items=JSON.parse(localStorage.getItem('lino-reading-v1')||'[]')}catch{}let root=document.querySelector('#saved');if(!items.length)root.textContent='暂无收藏';for(let item of items){let row=document.createElement('a');row.className='article-row';row.href='/articles/'+encodeURIComponent(item.slug);row.textContent=item.title;root.append(row)}</script></Base>

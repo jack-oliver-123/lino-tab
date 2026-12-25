@@ -1,0 +1,5 @@
+---
+import {formatDate,type Article,type Category} from '../lib/api';
+const {article:a,category:c}=Astro.props as {article:Article,category?:Category};
+---
+<a class="article-row" href={'/articles/'+a.slug}><div><div class="meta"><span class="tag">{c?.name||a.category_id}</span><span>{formatDate(a.published_at)}</span></div><h3>{a.title}</h3><p>{a.excerpt||'阅读文章'}</p></div>{a.cover?<img class="article-thumb article-image" src={a.cover} alt="" loading="lazy"/>:<div class="article-thumb" aria-hidden="true">{c?.icon||'◇'}</div>}</a>

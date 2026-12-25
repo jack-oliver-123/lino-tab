@@ -1,0 +1,14 @@
+---
+import {nav} from '../lib/api';
+const {title='Lino Lab · 林屿实验室',description='记录技术成长、AI 实践和独立开发。',noindex=false,cover=''}=Astro.props;
+const path=Astro.url.pathname;
+const siteUrl=process.env.SITE_URL;
+const canonical=siteUrl?new URL(path,siteUrl).href:undefined;
+---
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{title} | Lino Lab 林屿实验室</title><meta name="description" content={description}/>{noindex&&<meta name="robots" content="noindex,nofollow"/>}{canonical&&<link rel="canonical" href={canonical}/>}<meta property="og:title" content={title}/><meta property="og:description" content={description}/>{cover&&siteUrl&&<meta property="og:image" content={new URL(cover,siteUrl).href}/>}<link rel="alternate" type="application/rss+xml" title="Lino Lab" href="/rss.xml"/><link rel="stylesheet" href="/style.css"/><link rel="stylesheet" href="/v1.css"/><script is:inline>try{document.documentElement.dataset.theme=localStorage.getItem('lino-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script></head>
+<body><header class="header"><div class="shell head"><a class="brand" href="/"><span class="brandmark"><i></i><i></i><i></i></span><span>Lino<span class="brand-light"> Lab.</span><small>林屿实验室</small></span></a><nav id="nav" aria-label="主导航">{nav.map(([href,label])=><a href={href} class:list={[path===href||(href!=='/'&&path.startsWith(href+'/'))?'active':'']}>{label}</a>)}</nav><div class="tools"><a class="iconbtn" href="/search" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 4 4"/></svg></a><button class="iconbtn" id="theme" aria-label="切换主题">☾</button><button class="iconbtn menu" id="menu" aria-label="展开导航" aria-expanded="false">☰</button></div></div></header>
+<main class="shell"><slot/></main><footer class="footer"><div class="shell foot"><div><a class="brand footerbrand" href="/">Lino Lab.</a><p>保持好奇，持续创造。</p></div><div class="footlinks"><a href="/articles">文章</a><a href="/knowledge">知识库</a><a href="/about">关于</a><a href="/rss.xml">RSS</a><a href="/admin">管理</a></div><small>© {new Date().getFullYear()} Lino Lab</small></div></footer>
+<script is:inline>
+const theme=document.querySelector('#theme');function paint(){const dark=document.documentElement.dataset.theme==='dark';theme.textContent=dark?'☀':'☾';theme.setAttribute('aria-label',dark?'切换浅色模式':'切换深色模式')}paint();theme.onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('lino-theme',t);paint()};document.querySelector('#menu').onclick=()=>{let b=document.querySelector('#nav').classList.toggle('open');document.querySelector('#menu').setAttribute('aria-expanded',String(b))};
+</script></body></html>

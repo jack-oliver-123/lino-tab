@@ -1,0 +1,4 @@
+import type {APIRoute} from 'astro';
+import {api,type Article} from '../lib/api';
+const escape=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+export const GET:APIRoute=async ({url})=>{const base=process.env.SITE_URL||url.origin;const items=await api<Article[]>('/articles?limit=100');let xml='<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Lino Lab 林屿实验室</title><link>'+escape(base)+'</link><description>学习·实践·分享</description>'+items.map(a=>'<item><title>'+escape(a.title)+'</title><link>'+escape(new URL('/articles/'+a.slug,base).href)+'</link><guid>'+escape(new URL('/articles/'+a.slug,base).href)+'</guid><description>'+escape(a.excerpt)+'</description><pubDate>'+new Date(a.published_at!).toUTCString()+'</pubDate></item>').join('')+'</channel></rss>';return new Response(xml,{headers:{'Content-Type':'application/rss+xml; charset=utf-8'}})};

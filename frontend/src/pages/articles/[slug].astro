@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleRow from '../../components/ArticleRow.astro';
+import {api,formatDate,readingTime,renderMarkdown,type Article,type Category} from '../../lib/api';
+const slug=Astro.params.slug!;
+let a:Article;try{a=await api<Article>('/articles/'+encodeURIComponent(slug))}catch(e:any){if(e.status===404)return Astro.redirect('/404');throw e}
+const [categories,related]=await Promise.all([api<Category[]>('/categories'),api<Article[]>('/articles?category='+encodeURIComponent(a.category_id)+'&limit=4')]);
+const cat=categories.find(c=>c.id===a.category_id);let html=renderMarkdown(a.body);
+const headings:{id:string;text:string}[]=[];html=html.replace(/<h([23])>(.*?)<\/h\1>/gs,(_,level,text)=>{let id='section-'+headings.length;headings.push({id,text:text.replace(/<[^>]+>/g,'')});return '<h'+level+' id="'+id+'">'+text+'</h'+level+'>'});
+---
+<Base title={a.title} description={a.excerpt} cover={a.cover}><div class="article-layout"><article class="article-body"><a class="back" href="/articles">返回文章列表</a><h1>{a.title}</h1><div class="meta"><span class="tag">{cat?.name}</span><span>{formatDate(a.published_at)}</span><span>{readingTime(a.body)} 分钟阅读</span></div>{a.cover&&<img class="article-cover" src={a.cover} alt="文章封面"/>}{a.excerpt&&<p class="lead">{a.excerpt}</p>}<div class="prose" set:html={html}/><div class="filters">{a.tags.split(',').map(t=>t.trim()).filter(Boolean).map(t=><a class="chip" href={'/articles?tag='+encodeURIComponent(t)}>{t}</a>)}</div><div class="article-actions"><button class="btn" id="save" data-slug={a.slug} data-title={a.title}>☆ 收藏文章</button><button class="btn" id="copy">复制链接</button></div><div class="sectionhead" style="margin-top:40px"><h2>相关阅读</h2></div>{related.filter(x=>x.slug!==slug).slice(0,2).map(x=><ArticleRow article={x} category={cat}/>)}</article><aside class="toc"><strong>文章目录</strong>{headings.map(h=><a href={'#'+h.id}>{h.text}</a>)}</aside></div><script is:inline>
+let btn=document.querySelector('#save');let saved=[];try{saved=JSON.parse(localStorage.getItem('lino-reading-v1')||'[]')}catch{};function paint(){btn.textContent=saved.some(a=>a.slug===btn.dataset.slug)?'★ 已收藏':'☆ 收藏文章'}paint();btn.onclick=()=>{let slug=btn.dataset.slug;saved=saved.some(a=>a.slug===slug)?saved.filter(a=>a.slug!==slug):[...saved,{slug,title:btn.dataset.title}];localStorage.setItem('lino-reading-v1',JSON.stringify(saved));paint()};document.querySelector('#copy').onclick=async(e)=>{try{await navigator.clipboard.writeText(location.href);e.target.textContent='已复制'}catch{e.target.textContent='请从地址栏复制'}};
+</script></Base>
